@@ -1,0 +1,23 @@
+{
+  "name": "extension-sync",
+  "version": "1.0.0",
+  "description": "",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "pnpm tsc && node dist/index.js",
+    "build": "pnpm tsc && npm link"
+  },
+  "keywords": [],
+  "bin" : {
+    "extension-sync": "./dist/index.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.28.0",
+  "dependencies": {
+    "@types/node": "^25.0.9",
+    "commander": "^14.0.2",
+    "shelljs": "^0.10.0",
+    "typescript": "^5.9.3"
+  }
+}
