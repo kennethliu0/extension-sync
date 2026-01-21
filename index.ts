@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const shell = require("shelljs");
+import shell from "shelljs";
 
 type ExtensionInfo = {
     application: string,
