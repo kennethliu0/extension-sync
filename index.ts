@@ -18,29 +18,21 @@ function extractExtensionList(command: string): ExtensionInfo {
     };
 }
 
-import * as readline from "node:readline";
+import * as readline from "node:readline/promises";
 
 
 async function confirmInstallation(extension: string, originalApplication: string, application: string, callback: (extension: string, application: string) => void) {
-    return new Promise((resolve) => {
-        const rl = readline.createInterface({input: process.stdin, output: process.stdout});
-        rl.question(`[From ${originalApplication}] Install ${extension} in ${application}? (y, n) `, async (answer: string) => {
-            if (answer === 'Y' || answer === 'y' || answer === 'yes') {
-                callback(extension, application);
-                rl.close();
-                resolve("success");
-            } else if (answer === 'N' || answer === 'n' || answer === 'no') {
-                rl.close();
-                resolve("denied");
-            } else {
-                console.log("Invalid input.");
-                rl.close();
-                const response = await confirmInstallation(extension, originalApplication, application, callback);
-                resolve(response);
-            }
-        })
-    })
-    
+    const rl = readline.createInterface({input: process.stdin, output: process.stdout});
+    const answer = await rl.question(`[From ${originalApplication}] Install ${extension} in ${application}? (y, n) `);
+    rl.close();
+    if (answer === 'Y' || answer === 'y' || answer === 'yes') {
+        callback(extension, application);
+    } else if (answer === 'N' || answer === 'n' || answer === 'no') {
+        return;
+    } else {
+        console.log("Invalid input.");
+        await confirmInstallation(extension, originalApplication, application, callback);
+    }
 }
 
 function execInstallation(extension: string, application: string) {
@@ -51,7 +43,8 @@ function execInstallation(extension: string, application: string) {
 async function installExtensions(apps: ExtensionInfo[], needsConfirmation: boolean = true) {
     for (let a of apps) {
         for (let b of apps) {
-            for (let extension of a.extensions.difference(b.extensions)) {
+            for (let extension of a.extensions) {
+                if (b.extensions.has(extension)) continue;
                 if (needsConfirmation) {
                     await confirmInstallation(extension, a.application, b.application, execInstallation);
                 } else {
